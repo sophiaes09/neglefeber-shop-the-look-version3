@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop The Look — The Gel Collection</title>
+  <!-- Gilroy font (bruges af Neglefeber.dk — loades fra tema i Shopify-integration) -->
+  <!-- Prototype: DM Sans som nærmeste Google Fonts-erstatning -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Shopify: font-family arves fra Neglefeber-tema (Gilroy) */
+    body {
+      font-family: 'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background-color: #f8ecea;
+      color: #1A1A1A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────── */
+
+    .hero {
+      text-align: center;
+      padding: 64px 16px 48px;
+    }
+
+    .hero-title {
+      font-size: 45px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      margin-bottom: 14px;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      color: #888888;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    /* ─── FILTER BAR ────────────────────────────────────────── */
+
+    .filter-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Søgefelt */
+    .filter-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 40px;
+      padding: 9px 16px;
+    }
+
+    .filter-search svg {
+      flex-shrink: 0;
+      color: #aaaaaa;
+    }
+
+    .filter-search input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1A1A1A;
+      outline: none;
+      width: 150px;
+    }
+
+    .filter-search input::placeholder {
+      color: #aaaaaa;
+    }
+
+    /* Dropdown wrapper */
+    .filter-dropdown {
+      position: relative;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 40px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1A1A1A;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: rgba(0,0,0,0.2);
+    }
+
+    .filter-btn.has-selection,
+    .filter-trending-btn.is-active {
+      border-color: #e86d9e;
+      color: #e86d9e;
+    }
+
+    .filter-btn svg.chevron {
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .filter-dropdown.open .filter-btn svg.chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Dropdown menu */
+    .filter-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 16px;
+      padding: 8px 0;
+      min-width: 190px;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .filter-dropdown.open .filter-dropdown-menu {
+      display: block;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      font-size: 14px;
+      color: #1A1A1A;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .filter-option:hover {
+      background-color: #fdf5f4;
+    }
+
+    .filter-option.selected {
+      color: #e86d9e;
+      font-weight: 600;
+    }
+
+    .filter-option .checkmark {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .filter-option.selected .checkmark {
+      opacity: 1;
+    }
+
+    /* Visning toggle */
+    .filter-view {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-view-label {
+      font-size: 14px;
+      color: #1A1A1A;
+    }
+
+    .view-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 7px;
+      border-radius: 40px;
+      line-height: 0;
+      color: #aaaaaa;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .view-btn.active {
+      border-color: #e86d9e;
+      color: #e86d9e;
+    }
+
+    .view-btn:not(.active):hover {
+      color: #e86d9e;
+    }
+
+    /* Ingen resultater */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 60px 32px;
+      color: #888888;
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    /* ─── GRID CONTAINER ────────────────────────────────────── */
+
+    .looks-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+    }
+
+    .looks-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .looks-grid.view-4col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .looks-grid.view-2col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* ─── LOOK CARD ─────────────────────────────────────────── */
+
+    .look-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Shopify: {{ product.featured_image | img_url: '400x500', crop: 'center' }} */
+    .look-image-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background-color: #F5F5F5;
+      border-radius: 1.2rem;
+    }
+
+    .look-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .look-card:hover .look-image {
+      transform: scale(1.03);
+    }
+
+    .look-body {
+      padding: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    /* Shopify: {{ look.title | upcase }} */
+    .look-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Shopify: {{ look.price | money }} */
+    .look-price {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1A1A1A;
+    }
+
+    /* Shopify: {{ look.description }} */
+    .look-description {
+      font-size: 13px;
+      color: #888888;
+      line-height: 1.5;
+    }
+
+    /* ─── SWATCHES (skjult — swatches vises nu kun i overlay) ─── */
+
+    .look-swatches {
+      display: none;
+    }
+
+    .swatch {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #E0E0E0;
+      flex-shrink: 0;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch-icon {
+      font-size: 14px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Tooltip på swatch */
+    .swatch {
+      position: relative; /* allerede sat, men nødvendig for tooltip */
+    }
+
+    .swatch::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #1A1A1A;
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      font-size: 12px;
+      font-weight: 400;
+      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 200;
+    }
+
+    /* Lille pil under tooltip-boblen */
+    .swatch::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 3px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: #ffffff;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 200;
+    }
+
+    .swatch:hover::after,
+    .swatch:hover::before {
+      opacity: 1;
+    }
+
+    .swatch-overflow {
+      font-size: 12px;
+      color: #888888;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* ─── CTA + WISHLIST KNAPPER ─────────────────────────────── */
+
+    .look-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .look-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      background-color: #e86d9e;
+      color: #ffffff;
+      border: none;
+      border-radius: 40px;
+      padding: 13px 24px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease, padding 0.25s ease;
+      overflow: hidden;
+    }
+
+    .look-cta:hover {
+      background-color: #d45a8a;
+      padding: 13px 28px;
+    }
+
+    .look-cta-icon {
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
+    .look-cta-label {
+      font-family: 'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      margin-left: 0;
+      transition: max-width 0.25s ease, opacity 0.2s ease, margin-left 0.25s ease;
+    }
+
+    .look-cta:hover .look-cta-label {
+      max-width: 120px;
+      opacity: 1;
+      margin-left: 8px;
+    }
+
+    .look-wishlist {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 40px;
+      padding: 12px 15px;
+      cursor: pointer;
+      color: #e86d9e;
+      text-decoration: none;
+      transition: border-color 0.2s ease;
+      line-height: 0;
+    }
+
+    .look-wishlist:hover {
+      border-color: #e86d9e;
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+
+    @media (max-width: 1023px) {
+      .looks-grid.view-4col,
+      .looks-grid.view-2col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .filter-view {
+        display: none; /* visnings-toggle skjules på tablet/mobil */
+      }
+    }
+
+    @media (max-width: 599px) {
+      .looks-container {
+        padding: 0 16px 60px;
+      }
+
+      .looks-grid.view-4col,
+      .looks-grid.view-2col {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .hero {
+        padding: 40px 16px 32px;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .filter-bar {
+        padding: 0 16px 20px;
+        gap: 8px;
+      }
+
+      .filter-search input {
+        width: 110px;
+      }
+    }
+
+    /* ─── FEATURE 4: TRENDING BADGE ──────────────────────────── */
+
+    .look-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 6px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .look-badge--trending {
+      background: #e86d9e;
+      color: #FFFFFF;
+    }
+
+    /* ─── FEATURE 1: HOVER OVERLAY ──────────────────────────── */
+
+    .look-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 3;
+    }
+
+    .look-image-wrap:hover .look-overlay {
+      opacity: 1;
+    }
+
+    @media (max-width: 1023px) {
+      .look-overlay { display: none; }
+    }
+
+    .look-overlay-swatches {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .look-overlay-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      flex-shrink: 0;
+    }
+
+    .look-overlay-swatch:hover {
+      border-color: #ffffff;
+      transform: scale(1.15);
+    }
+
+    .look-overlay-label {
+      background: #FFFFFF;
+      color: #1A1A1A;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      height: 24px; /* fast højde — reserverer plads så swatches ikke rykker */
+      min-width: 110px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .look-overlay-label.is-visible {
+      opacity: 1;
+    }
+
+    /* ─── FEATURE 3: LAZY LOAD ANIMATION ────────────────────── */
+
+    .look-card.is-hidden {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .look-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* ─── FEATURE 2: BOTTOM SHEET ───────────────────────────── */
+
+    .bottom-sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 100;
+    }
+
+    .bottom-sheet-backdrop.open {
+      display: block;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+      max-height: 70vh;
+      overflow-y: auto;
+      z-index: 101;
+      transform: translateY(100%);
+      transition: transform 0.35s ease;
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .bottom-sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid #F0EDED;
+      position: sticky;
+      top: 0;
+      background: #fff;
+    }
+
+    .bottom-sheet-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1A1A1A;
+    }
+
+    .bottom-sheet-close {
+      background: none;
+      border: none;
+      color: #999999;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+      font-family: inherit;
+    }
+
+    .bottom-sheet-products {
+      padding: 14px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bottom-sheet-product {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bottom-sheet-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.10);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #888;
+    }
+
+    .bottom-sheet-product-name {
+      font-size: 13px;
+      color: #1A1A1A;
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── HERO ───────────────────────────────────────────────── -->
+  <section class="hero">
+    <h1 class="hero-title">Shop the look</h1>
+  </section>
+
+  <!-- ─── FILTER BAR ──────────────────────────────────────────── -->
+  <!-- Shopify Fase 3: filtrering kan erstattes af native Shopify collection filters -->
+  <div class="filter-bar">
+
+    <!-- Søgefelt -->
+    <div class="filter-search">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <input type="text" id="filter-search-input" placeholder="Søg" aria-label="Søg i looks">
+    </div>
+
+    <!-- Kategorier dropdown -->
+    <div class="filter-dropdown" id="dropdown-kategori">
+      <button class="filter-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu-kategori">
+        <span class="filter-btn-label">Kategorier</span>
+        <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="filter-dropdown-menu" id="menu-kategori" role="listbox">
+        <div class="filter-option selected" data-value="" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle kategorier
+        </div>
+        <div class="filter-option" data-value="pink-nude" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Pink &amp; Nude
+        </div>
+        <div class="filter-option" data-value="rød" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Rød &amp; Bordeaux
+        </div>
+        <div class="filter-option" data-value="hvid-grå" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Hvid &amp; Grå
+        </div>
+        <div class="filter-option" data-value="glam" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Glam &amp; Shimmer
+        </div>
+        <div class="filter-option" data-value="sort" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sort &amp; Edgy
+        </div>
+      </div>
+    </div>
+
+    <!-- Sæson dropdown -->
+    <div class="filter-dropdown" id="dropdown-sæson">
+      <button class="filter-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu-sæson">
+        <span class="filter-btn-label">Sæson</span>
+        <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="filter-dropdown-menu" id="menu-sæson" role="listbox">
+        <div class="filter-option selected" data-value="" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alle sæsoner
+        </div>
+        <div class="filter-option" data-value="forår-sommer" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Forår &amp; Sommer
+        </div>
+        <div class="filter-option" data-value="efterår-vinter" role="option">
+          <svg class="checkmark" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 5" stroke="#e86d9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Efterår &amp; Vinter
+        </div>
+      </div>
+    </div>
+
+    <!-- Trending toggle -->
+    <button class="filter-btn filter-trending-btn" id="filter-trending" aria-pressed="false">
+      <span>Trending</span>
+    </button>
+
+    <!-- Visning toggle -->
+    <div class="filter-view">
+      <span class="filter-view-label">Visning</span>
+      <button class="view-btn active" id="view-4col" aria-label="4 kolonner" title="4 kolonner">
+        <!-- Tæt grid = 4-kolonner -->
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="1"    y="1"    width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="7.25" y="1"    width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="13.5" y="1"    width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="1"    y="7.25" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="7.25" y="7.25" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="13.5" y="7.25" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="1"    y="13.5" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="7.25" y="13.5" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          <rect x="13.5" y="13.5" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+        </svg>
+      </button>
+      <button class="view-btn" id="view-2col" aria-label="2 kolonner" title="2 kolonner">
+        <!-- Åbent grid = 2-kolonner -->
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="1"  y="1"  width="7" height="7" rx="0.5" fill="currentColor"/>
+          <rect x="10" y="1"  width="7" height="7" rx="0.5" fill="currentColor"/>
+          <rect x="1"  y="10" width="7" height="7" rx="0.5" fill="currentColor"/>
+          <rect x="10" y="10" width="7" height="7" rx="0.5" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ─── LOOK GRID ──────────────────────────────────────────── -->
+  <main class="looks-container">
+    <div class="looks-grid view-4col" id="looks-grid">
+      <!-- Kort renderes af JavaScript nedenfor -->
+    </div>
+    <!-- Feature 3: Lazy load sentinel -->
+    <div id="load-sentinel" style="height:1px"></div>
+    <p class="no-results" id="no-results">Ingen looks matchede din søgning.</p>
+  </main>
+
+  <!-- ─── BOTTOM SHEET (Feature 2 — mobil) ────────────────────── -->
+  <div class="bottom-sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="bottom-sheet" id="bottom-sheet" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-header">
+      <span class="bottom-sheet-name" id="sheet-name"></span>
+      <button class="bottom-sheet-close" id="sheet-close" aria-label="Luk">✕</button>
+    </div>
+    <div class="bottom-sheet-products" id="sheet-products"></div>
+  </div>
+
+  <script>
+    // ─── DATA ─────────────────────────────────────────────────────────────────
+    // Fase 3: Erstat dette array med Shopify Liquid {% for product in collection.products %}
+
+    // type-værdier: "polish" | "base" | "topcoat" | "oil" | "shimmer" | "brush" | "nailart"
+    // Shopify Fase 3: type hentes fra product metafield, fx product.metafields.custom.swatch_type
+
+    // category-værdier: "pink-nude" | "rød" | "hvid-grå" | "glam" | "sort"
+    // Shopify Fase 3: hentes fra product.metafields.custom.look_category
+
+    // season-værdier: "forår-sommer" | "efterår-vinter"
+    // Shopify Fase 3: hentes fra product.metafields.custom.look_season
+
+    const looks = [
+      {
+        id: 1,
+        name: "Citrus French",
+        price: "349,00 kr.",
+        description: "Frisk citrongul french tip med blomsterdetalje — sommer på fingerspidserne.",
+        image: "images/look-1.png", // 👉 Skift denne sti til dit eget billede
+        category: "glam",
+        season: "forår-sommer",
+        products: [
+          { name: "Rubber Base Nude",         color: "#EDD9C4", type: "base"    },
+          { name: "Gel Polish Citrus Yellow", color: "#DCE96A", type: "polish"  },
+          { name: "Top Coat No Wipe",         color: "#E8E8E8", type: "topcoat" },
+          { name: "Nail Art Pen Hvid",        color: "#F5F5F5", type: "nailart" },
+        ]
+      },
+      {
+        id: 2,
+        name: "Babyboomer Drøm",
+        price: "299,00 kr.",
+        description: "Blød ombre fra nude til hvid — tidløst og elegant til enhver lejlighed.",
+        image: "images/look-2.png", // 👉 Skift denne sti til dit eget billede
+        category: "pink-nude",
+        season: "forår-sommer",
+        products: [
+          { name: "Rubber Base Soft Pink",    color: "#F2C4CE", type: "base"    },
+          { name: "Gel Polish Baby Pink",     color: "#F9D0DC", type: "polish"  },
+          { name: "Gel Polish French White",  color: "#FFFAF0", type: "polish"  },
+          { name: "Top Coat No Wipe",         color: "#E8E8E8", type: "topcoat" },
+        ]
+      },
+      {
+        id: 3,
+        name: "Pink Abstract",
+        price: "319,00 kr.",
+        description: "Legende abstrakte swirls i pink — moderne, kunstnerisk og feminin.",
+        image: "images/look-3.png", // 👉 Skift denne sti til dit eget billede
+        category: "pink-nude",
+        season: "forår-sommer",
+        trending: true,
+        products: [
+          { name: "Rubber Base Soft Pink",    color: "#F2C4CE", type: "base"    },
+          { name: "Gel Polish Baby Pink",     color: "#F9B8C5", type: "polish"  },
+          { name: "Gel Polish Hot Pink",      color: "#E86D9E", type: "polish"  },
+          { name: "Top Coat Glossy",          color: "#F0F0F0", type: "topcoat" },
+          { name: "Nail Art Brush Fine",      color: "#CCCCCC", type: "brush"   },
+        ]
+      },
+      {
+        id: 4,
+        name: "Sort French",
+        price: "379,00 kr.",
+        description: "Moderne sort french manicure på nude base — minimalistisk og markant.",
+        image: "images/look-4.png", // 👉 Skift denne sti til dit eget billede
+        category: "sort",
+        season: "forår-sommer",
+        products: [
+          { name: "Rubber Base Nude",       color: "#F0D5BC", type: "base"    },
+          { name: "Gel Polish Nude Silk",   color: "#EDD4BE", type: "polish"  },
+          { name: "Gel Polish Noir",        color: "#1A1A1A", type: "polish"  },
+          { name: "Top Coat No Wipe",       color: "#E8E8E8", type: "topcoat" },
+        ]
+      },
+      {
+        id: 5,
+        name: "Pink Glitter",
+        price: "399,00 kr.",
+        description: "Intens knaldrosa med glitter shimmer — fest og glamour fra fingerspidsen.",
+        image: "images/look-5.png", // 👉 Skift denne sti til dit eget billede
+        category: "glam",
+        season: "forår-sommer",
+        trending: true,
+        products: [
+          { name: "Rubber Base Soft Pink",   color: "#F2C4CE", type: "base"    },
+          { name: "Gel Polish Hot Pink",     color: "#E86D9E", type: "polish"  },
+          { name: "Gel Polish Deep Magenta", color: "#AD1457", type: "polish"  },
+          { name: "Shimmer Powder Pink",     color: "#FF90B3", type: "shimmer" },
+          { name: "Top Coat Glossy",         color: "#F0F0F0", type: "topcoat" },
+        ]
+      },
+      {
+        id: 6,
+        name: "Dot Romance",
+        price: "329,00 kr.",
+        description: "Blød rosa base med fine prikker — sødt, feminint og legesygt.",
+        image: "images/look-6.png", // 👉 Skift denne sti til dit eget billede
+        category: "pink-nude",
+        season: "forår-sommer",
+        products: [
+          { name: "Rubber Base Soft Pink",  color: "#F2C4CE", type: "base"    },
+          { name: "Gel Polish Baby Pink",   color: "#FAD5E0", type: "polish"  },
+          { name: "Top Coat No Wipe",       color: "#E8E8E8", type: "topcoat" },
+          { name: "Nail Art Pen Pink",      color: "#E86D9E", type: "nailart" },
+        ]
+      },
+      {
+        id: 7,
+        name: "Blomster Bordeaux",
+        price: "349,00 kr.",
+        description: "Korte negle med mørkerøde blomster på nude base — romantisk og sofistikeret.",
+        image: "images/look-7.png", // 👉 Skift denne sti til dit eget billede
+        category: "rød",
+        season: "efterår-vinter",
+        products: [
+          { name: "Rubber Base Nude",      color: "#F0D5BC", type: "base"    },
+          { name: "Gel Polish Bordeaux",   color: "#7B1A2E", type: "polish"  },
+          { name: "Top Coat Glossy",       color: "#F0F0F0", type: "topcoat" },
+          { name: "Nail Art Brush Fine",   color: "#CCCCCC", type: "brush"   },
+          { name: "Nail Art Pen Hvid",     color: "#F5F5F5", type: "nailart" },
+        ]
+      },
+      {
+        id: 8,
+        name: "Sølv Web",
+        price: "359,00 kr.",
+        description: "Sølvgrå negle med spindelvæv nail art — dristig og dramatisk.",
+        image: "images/look-8.png", // 👉 Skift denne sti til dit eget billede
+        category: "hvid-grå",
+        season: "efterår-vinter",
+        products: [
+          { name: "Rubber Base Clear",       color: "#F5F5F5", type: "base"    },
+          { name: "Gel Polish Silver Chrome", color: "#C0C0C0", type: "polish"  },
+          { name: "Shimmer Powder Silver",   color: "#D4D4D4", type: "shimmer" },
+          { name: "Nail Art Pen Sort",       color: "#2A2A2A", type: "nailart" },
+          { name: "Top Coat Glossy",         color: "#F0F0F0", type: "topcoat" },
+        ]
+      },
+      {
+        id: 9,
+        name: "Blodig Drip",
+        price: "379,00 kr.",
+        description: "Dramatisk mørkerød med dryp-effekt — modig og uforglemmelig.",
+        image: "images/look-9.png", // 👉 Skift denne sti til dit eget billede
+        category: "rød",
+        season: "efterår-vinter",
+        trending: true,
+        products: [
+          { name: "Rubber Base Clear",     color: "#F5F5F5", type: "base"    },
+          { name: "Gel Polish Dark Red",   color: "#8B0000", type: "polish"  },
+          { name: "Gel Polish Bordeaux",   color: "#7B1A2E", type: "polish"  },
+          { name: "Top Coat Glossy",       color: "#F0F0F0", type: "topcoat" },
+          { name: "Nail Art Pen Rød",      color: "#C0392B", type: "nailart" },
+        ]
+      },
+      {
+        id: 10,
+        name: "Lilla Blomst",
+        price: "359,00 kr.",
+        description: "Blødt lilla med akvarelblomster og gulddetaljer — drømmende og romantisk.",
+        image: "images/look-10.png", // 👉 Skift denne sti til dit eget billede
+        category: "glam",
+        season: "forår-sommer",
+        products: [
+          { name: "Rubber Base Nude",      color: "#E8C9A0", type: "base"    },
+          { name: "Gel Polish Lavender",   color: "#C9A6F5", type: "polish"  },
+          { name: "Gel Polish Light Lilac", color: "#E6D0FA", type: "polish"  },
+          { name: "Shimmer Powder Gold",   color: "#D4AF37", type: "shimmer" },
+          { name: "Nail Art Brush Fine",   color: "#CCCCCC", type: "brush"   },
+          { name: "Top Coat Glossy",       color: "#F0F0F0", type: "topcoat" },
+        ]
+      },
+    ];
+
+    // ─── FILTER STATE ─────────────────────────────────────────────────────────
+
+    const filterState = {
+      search:   '',
+      kategori: '',
+      sæson:    '',
+      trending: false,
+    };
+
+    // ─── RENDER ───────────────────────────────────────────────────────────────
+    // Fase 3: Erstat denne funktion med Shopify Liquid template
+
+    const MAX_SWATCHES = 5;
+
+    // Ikon pr. produkttype — vises inde i swatch-boblen
+    // Shopify Fase 3: type hentes fra product.metafields.custom.swatch_type
+    const TYPE_ICON = {
+      polish:  null,   // kun farve, intet ikon
+      base:    null,   // kun farve, intet ikon
+      topcoat: '✦',   // stjerne = glans/finish
+      oil:     '❋',   // blomst = olie
+      shimmer: '◈',   // diamant = shimmer
+      brush:   '⌇',   // streg = pensel
+      nailart: '✤',   // kryds = nail art tool
+    };
+
+    function getPlaceholder(id) {
+      return `https://placehold.co/400x500/f5f5f5/999999?text=Look+${id}`;
+    }
+
+    function renderSwatches(products) {
+      const visible = products.slice(0, MAX_SWATCHES);
+      const overflow = products.length - MAX_SWATCHES;
+      const icon = (type) => TYPE_ICON[type] || null;
+
+      let html = visible.map(p => {
+        const ic = icon(p.type);
+        const iconHtml = ic ? `<span class="swatch-icon" style="color:#555">${ic}</span>` : '';
+        return `<span class="swatch" style="background-color:${p.color};" data-tooltip="${p.name}">${iconHtml}</span>`;
+      }).join('');
+
+      if (overflow > 0) {
+        html += `<span class="swatch-overflow">+${overflow}</span>`;
+      }
+
+      return html;
+    }
+
+    function renderCard(look) {
+      // Shopify: src="{{ product.featured_image | img_url: '400x500', crop: 'center' }}"
+      const imgSrc   = look.image;
+      const fallback = getPlaceholder(look.id);
+
+      // Feature 4: Trending badge
+      const badgeHtml = look.trending
+        ? `<span class="look-badge look-badge--trending">Trending</span>`
+        : '';
+
+      // Feature 1: Overlay swatches
+      const overlaySwatchHtml = look.products.map(p => {
+        const ic = TYPE_ICON[p.type] || '';
+        return `<span class="look-overlay-swatch" style="background-color:${p.color}" data-name="${p.name}">${ic}</span>`;
+      }).join('');
+
+      return `
+        <article class="look-card is-hidden" data-look-id="${look.id}">
+          <div class="look-image-wrap">
+            <img
+              class="look-image"
+              src="${imgSrc}"
+              alt="${look.name}"
+              onerror="this.src='${fallback}'"
+              loading="lazy"
+            >
+            ${badgeHtml}
+            <!-- Feature 1: Hover overlay (desktop) -->
+            <div class="look-overlay">
+              <div class="look-overlay-swatches">${overlaySwatchHtml}</div>
+              <div class="look-overlay-label"></div>
+            </div>
+          </div>
+          <div class="look-body">
+            <!-- Shopify: {{ product.title | upcase }} -->
+            <span class="look-name">${look.name.toUpperCase()}</span>
+
+            <!-- Shopify: {{ look.price | money }} -->
+            <span class="look-price">${look.price}</span>
+
+            <!-- Shopify: {{ product.description }} -->
+            <p class="look-description">${look.description}</p>
+
+            <!-- Shopify: Swatches fra product options eller metafields -->
+            <div class="look-swatches">
+              ${renderSwatches(look.products)}
+            </div>
+
+            <!-- Shopify: href="{{ product.url }}" -->
+            <div class="look-actions">
+              <a href="#" class="look-cta" aria-label="Shop looket">
+                <span class="look-cta-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M3 6h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="look-cta-label">Shop Looket</span>
+              </a>
+              <a href="#" class="look-wishlist" aria-label="Gem til ønskeliste">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ─── FEATURE 3: LAZY LOAD STATE ───────────────────────────────────────────
+
+    let filteredLooks = [];
+    let currentIndex  = 0;
+    const BATCH_INITIAL = 8;
+    const BATCH_SIZE    = 4;
+
+    function loadNextBatch(count) {
+      const grid  = document.getElementById('looks-grid');
+      const batch = filteredLooks.slice(currentIndex, currentIndex + count);
+      currentIndex += batch.length;
+
+      batch.forEach((look, i) => {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = renderCard(look).trim();
+        const card = wrapper.firstElementChild;
+        grid.appendChild(card);
+        // Stagger animation: hvert kort forsinkes 50ms
+        setTimeout(() => {
+          card.classList.remove('is-hidden');
+          card.classList.add('is-visible');
+        }, i * 50);
+      });
+    }
+
+    function applyFilters() {
+      const q = filterState.search.toLowerCase().trim();
+
+      filteredLooks = looks.filter(look => {
+        if (filterState.kategori && look.category !== filterState.kategori) return false;
+        if (filterState.sæson    && look.season   !== filterState.sæson)    return false;
+        if (filterState.trending && !look.trending) return false;
+        if (q && !look.name.toLowerCase().includes(q) && !look.description.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid      = document.getElementById('looks-grid');
+      const noResults = document.getElementById('no-results');
+
+      grid.innerHTML = '';
+      currentIndex   = 0;
+      noResults.style.display = filteredLooks.length === 0 ? 'block' : 'none';
+      loadNextBatch(BATCH_INITIAL);
+    }
+
+    // ─── FEATURE 3: INTERSECTIONOBSERVER ──────────────────────────────────────
+
+    function setupLazyLoad() {
+      const sentinel = document.getElementById('load-sentinel');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && currentIndex < filteredLooks.length) {
+            loadNextBatch(BATCH_SIZE);
+          }
+        });
+      }, { rootMargin: '300px' });
+      observer.observe(sentinel);
+    }
+
+    // ─── FEATURE 1: OVERLAY SWATCH HOVER ─────────────────────────────────────
+
+    function setupOverlaySwatch() {
+      const grid = document.getElementById('looks-grid');
+
+      grid.addEventListener('mouseover', e => {
+        const swatch = e.target.closest('.look-overlay-swatch');
+        if (!swatch) return;
+        const label = swatch.closest('.look-overlay').querySelector('.look-overlay-label');
+        label.textContent = swatch.dataset.name;
+        label.classList.add('is-visible');
+      });
+
+      grid.addEventListener('mouseout', e => {
+        const swatch = e.target.closest('.look-overlay-swatch');
+        if (!swatch) return;
+        const related = e.relatedTarget;
+        const swatchRow = swatch.closest('.look-overlay-swatches');
+        if (related && swatchRow.contains(related)) return;
+        const label = swatch.closest('.look-overlay').querySelector('.look-overlay-label');
+        label.textContent = '';
+        label.classList.remove('is-visible');
+      });
+    }
+
+    // ─── FEATURE 2: BOTTOM SHEET ──────────────────────────────────────────────
+
+    function setupBottomSheet() {
+      const sheet    = document.getElementById('bottom-sheet');
+      const backdrop = document.getElementById('sheet-backdrop');
+      const closeBtn = document.getElementById('sheet-close');
+      const nameEl   = document.getElementById('sheet-name');
+      const products = document.getElementById('sheet-products');
+
+      function openSheet(lookId) {
+        const look = looks.find(l => l.id === +lookId);
+        if (!look) return;
+
+        nameEl.textContent = look.name;
+        products.innerHTML = look.products.map(p => {
+          const ic = TYPE_ICON[p.type] || '';
+          return `
+            <div class="bottom-sheet-product">
+              <div class="bottom-sheet-dot" style="background:${p.color}">${ic}</div>
+              <span class="bottom-sheet-product-name">${p.name}</span>
+            </div>`;
+        }).join('');
+
+        sheet.classList.add('open');
+        backdrop.classList.add('open');
+        document.body.classList.add('sheet-open');
+      }
+
+      function closeSheet() {
+        sheet.classList.remove('open');
+        backdrop.classList.remove('open');
+        document.body.classList.remove('sheet-open');
+      }
+
+      closeBtn.addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', closeSheet);
+
+      // Tap på billede åbner sheet (kun på touch/mobil ≤1023px)
+      document.getElementById('looks-grid').addEventListener('click', e => {
+        if (!window.matchMedia('(max-width: 1023px)').matches) return;
+        const img = e.target.closest('.look-image');
+        if (!img) return;
+        const card = img.closest('.look-card');
+        if (!card) return;
+        e.preventDefault();
+        openSheet(card.dataset.lookId);
+      });
+    }
+
+    // ─── DROPDOWN LOGIC ───────────────────────────────────────────────────────
+
+    function setupDropdown(dropdownId, filterKey) {
+      const dropdown = document.getElementById(dropdownId);
+      const btn      = dropdown.querySelector('.filter-btn');
+      const options  = dropdown.querySelectorAll('.filter-option');
+      const label    = btn.querySelector('.filter-btn-label');
+      const defaultLabel = label.textContent;
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.contains('open');
+        closeAllDropdowns();
+        if (!isOpen) {
+          dropdown.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          options.forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+
+          const val = opt.dataset.value;
+          filterState[filterKey] = val;
+
+          // Opdater knap-label og aktiv-styling
+          label.textContent = val
+            ? opt.textContent.trim()
+            : defaultLabel;
+          btn.classList.toggle('has-selection', !!val);
+
+          closeAllDropdowns();
+          applyFilters();
+        });
+      });
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.filter-dropdown.open').forEach(d => {
+        d.classList.remove('open');
+        d.querySelector('.filter-btn').setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    // Luk dropdowns ved klik udenfor
+    document.addEventListener('click', closeAllDropdowns);
+
+    // ─── SØGNING ──────────────────────────────────────────────────────────────
+
+    document.getElementById('filter-search-input').addEventListener('input', (e) => {
+      filterState.search = e.target.value;
+      applyFilters();
+    });
+
+    // ─── TRENDING TOGGLE ──────────────────────────────────────────────────────
+
+    document.getElementById('filter-trending').addEventListener('click', function() {
+      filterState.trending = !filterState.trending;
+      this.classList.toggle('is-active', filterState.trending);
+      this.setAttribute('aria-pressed', filterState.trending);
+      applyFilters();
+    });
+
+    // ─── VISNING TOGGLE ───────────────────────────────────────────────────────
+
+    document.getElementById('view-4col').addEventListener('click', () => {
+      const grid = document.getElementById('looks-grid');
+      grid.classList.remove('view-2col');
+      grid.classList.add('view-4col');
+      document.getElementById('view-4col').classList.add('active');
+      document.getElementById('view-2col').classList.remove('active');
+    });
+
+    document.getElementById('view-2col').addEventListener('click', () => {
+      const grid = document.getElementById('looks-grid');
+      grid.classList.remove('view-4col');
+      grid.classList.add('view-2col');
+      document.getElementById('view-2col').classList.add('active');
+      document.getElementById('view-4col').classList.remove('active');
+    });
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+
+    function init() {
+      setupDropdown('dropdown-kategori', 'kategori');
+      setupDropdown('dropdown-sæson',    'sæson');
+      applyFilters();
+      setupLazyLoad();
+      setupOverlaySwatch();
+      setupBottomSheet();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
